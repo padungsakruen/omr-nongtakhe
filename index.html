@@ -1,2 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสแกนตรวจข้อสอบ OMR - โรงเรียนวัดหนองตะเฆ่</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #ea580c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg, #0f766e 0, #0f766e 220px, var(--bg) 220px);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .auth-card { max-width: 440px; margin: 24px auto; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); flex: 1; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+    .msg.err { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .msg.ok { display: block; background: #f0fdf4; color: var(--ok); border: 1px solid #bbf7d0; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    .hidden { display: none; }
+    .api-note { font-size: 12px; color: var(--muted); word-break: break-all; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="authView" class="card auth-card">
+      <div style="text-align:center; margin-bottom:12px;">
+        <h1 style="color:var(--primary);">ระบบสแกนตรวจข้อสอบ OMR</h1>
+        <p class="muted">โรงเรียนวัดหนองตะเฆ่ • แยกบัญชีครูอัตโนมัติ</p>
+      </div>
 
-https://script.google.com/macros/s/AKfycbxZytW8wd6Vv7FhFdt86802Z36rf0LXZNWY6ZPRdyLJHcT-k-07e1w6feI5tI3dZvax/exec
+      <form id="authForm">
+        <label for="username">ชื่อผู้ใช้ (Username)</label>
+        <input id="username" name="username" autocomplete="username" placeholder="เช่น P3 หรือ kru_bee" required />
+
+        <label for="password">รหัสผ่าน (Password)</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่านอย่างน้อย 4 ตัว" required />
+
+        <div class="row">
+          <button type="submit" class="btn-primary" id="loginBtn">เข้าสู่ระบบ</button>
+          <button type="button" class="btn-secondary" id="registerBtn">สมัครบัญชีครูใหม่</button>
+        </div>
+      </form>
+
+      <div id="authMsg" class="msg"></div>
+      <div class="api-note" id="apiPreview"></div>
+    </div>
+
+    <div id="appView" class="hidden">
+      <div class="topbar">
+        <div>
+          <h2 style="margin:0;">สวัสดี, <span id="currentUserLabel"></span></h2>
+          <div style="font-size:13px; opacity:.9;">ฐานข้อมูล: OMR_Nongtakhe_DB</div>
+        </div>
+        <div class="row" style="margin:0;">
+          <button type="button" class="btn-secondary" id="refreshBtn" style="flex:initial;">รีเฟรชข้อมูล</button>
+          <button type="button" class="btn-accent" id="logoutBtn">ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>รายวิชาของฉัน</h3>
+          <div class="row" style="margin-top:8px;">
+            <input id="newSubjectInput" placeholder="เช่น คณิตศาสตร์ ป.3" style="flex:1;" />
+            <button type="button" class="btn-primary" id="addSubjectBtn" style="flex:initial;">เพิ่ม</button>
+          </div>
+          <ul id="subjectsList" style="padding-left:18px; margin:12px 0 0;"></ul>
+        </div>
+
+        <div class="card">
+          <h3>บันทึกผลคะแนนทดสอบ</h3>
+          <label for="resStudent">รหัส/ชื่อนักเรียน</label>
+          <input id="resStudent" placeholder="เช่น ด.ช.ทดสอบ เลขที่ 1" />
+          <div class="grid" style="gap:8px;">
+            <div>
+              <label for="resScore">คะแนนที่ได้</label>
+              <input id="resScore" type="number" min="0" value="18" />
+            </div>
+            <div>
+              <label for="resTotal">คะแนนเต็ม</label>
+              <input id="resTotal" type="number" min="1" value="20" />
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-primary" id="saveResultBtn">บันทึกลงชีต results</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>เฉลยของฉัน (<span id="keysCount">0</span>)</h3>
+        <table>
+          <thead><tr><th>ชุด</th><th>ชั้น</th><th>วิชา</th><th>จำนวนข้อ</th></tr></thead>
+          <tbody id="keysBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>ผลสอบของฉัน (<span id="resultsCount">0</span>)</h3>
+        <table>
+          <thead><tr><th>นักเรียน</th><th>คะแนน</th><th>เวลา</th></tr></thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="appMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const OMR_API_URL = 'https://script.google.com/macros/s/AKfycbxZytW8wd6Vv7FhFdt86802Z36rf0LXZNWY6ZPRdyLJHcT-k-07e1w6feI5tI3dZvax/exec';
+    window.OMR_API_URL = OMR_API_URL;
+    ['omr_api_url', 'api_url', 'gas_url', 'web_app_url'].forEach(k => {
+      if (!localStorage.getItem(k)) localStorage.setItem(k, OMR_API_URL);
+    });
+
+    const SESSION_KEY = 'omr_session_user';
+    let currentUser = '';
+
+    const authView = document.getElementById('authView');
+    const appView = document.getElementById('appView');
+    const authMsg = document.getElementById('authMsg');
+    const appMsg = document.getElementById('appMsg');
+    document.getElementById('apiPreview').textContent = 'API: ' + OMR_API_URL;
+
+    function showMsg(el, text, isOk) {
+      el.textContent = text;
+      el.className = 'msg ' + (isOk ? 'ok' : 'err');
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function randomSalt() {
+      const arr = new Uint8Array(8);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(OMR_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function apiGet(params) {
+      const qs = new URLSearchParams(params).toString();
+      const res = await fetch(`${OMR_API_URL}?${qs}`);
+      return res.json();
+    }
+
+    function openApp(username) {
+      currentUser = username.trim().toLowerCase();
+      sessionStorage.setItem(SESSION_KEY, currentUser);
+      document.getElementById('currentUserLabel').textContent = currentUser;
+      authView.classList.add('hidden');
+      appView.classList.remove('hidden');
+      loadWorkspace();
+    }
+
+    async function loadWorkspace() {
+      try {
+        const data = await apiGet({ action: 'workspace', username: currentUser });
+        if (!data.ok) {
+          showMsg(appMsg, data.message || 'โหลดข้อมูลไม่สำเร็จ', false);
+          return;
+        }
+        const subList = document.getElementById('subjectsList');
+        subList.innerHTML = (data.subjects || []).map(s => `<li>${escapeHtml(s)}</li>`).join('') || '<li>ยังไม่มีรายวิชา</li>';
+
+        const keys = data.keys || [];
+        document.getElementById('keysCount').textContent = keys.length;
+        document.getElementById('keysBody').innerHTML = keys.map(k =>
+          `<tr><td>${escapeHtml(k.title || k.keyId || '-')}</td><td>${escapeHtml(k.grade || '-')}</td><td>${escapeHtml(k.subject || '-')}</td><td>${escapeHtml(String(k.numQuestions || ''))}</td></tr>`
+        ).join('') || '<tr><td colspan="4">ยังไม่มีเฉลย</td></tr>';
+
+        const results = data.results || [];
+        document.getElementById('resultsCount').textContent = results.length;
+        document.getElementById('resultsBody').innerHTML = results.map(r =>
+          `<tr><td>${escapeHtml(r.studentName || '-')}</td><td>${escapeHtml(String(r.score))}/${escapeHtml(String(r.total))}</td><td>${escapeHtml(r.scannedAt || '-')}</td></tr>`
+        ).join('') || '<tr><td colspan="3">ยังไม่มีผลสอบ</td></tr>';
+      } catch (err) {
+        showMsg(appMsg, 'เชื่อมต่อ API ไม่ได้: ' + err.message, false);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      if (password.length < 4) return showMsg(authMsg, 'กรอกรหัสผ่านอย่างน้อย 4 ตัว', false);
+      try {
+        const res = await apiPost({ action: 'login', username, password });
+        if (!res.ok) return showMsg(authMsg, res.message || 'เข้าสู่ระบบไม่สำเร็จ', false);
+        openApp(res.username || username);
+      } catch (err) {
+        showMsg(authMsg, 'เชื่อมต่อ API ไม่ได้: ' + err.message, false);
+      }
+    });
+
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const username = document.getElementById('username').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      if (!username || password.length < 4) return showMsg(authMsg, 'กรอกชื่อผู้ใช้และรหัสผ่านอย่างน้อย 4 ตัว', false);
+      const salt = randomSalt();
+      const passwordHash = await sha256Hex(salt + ':' + password);
+      try {
+        const res = await apiPost({ action: 'register', username, salt, passwordHash });
+        if (!res.ok) return showMsg(authMsg, res.message || 'สมัครบัญชีไม่สำเร็จ', false);
+        showMsg(authMsg, 'สมัครบัญชีสำเร็จ กำลังเข้าสู่ระบบ...', true);
+        openApp(username);
+      } catch (err) {
+        showMsg(authMsg, 'เชื่อมต่อ API ไม่ได้: ' + err.message, false);
+      }
+    });
+
+    document.getElementById('addSubjectBtn').addEventListener('click', async () => {
+      const subject = document.getElementById('newSubjectInput').value.trim();
+      if (!subject) return;
+      const res = await apiPost({ action: 'addSubject', username: currentUser, subject });
+      if (res.ok) {
+        document.getElementById('newSubjectInput').value = '';
+        showMsg(appMsg, 'เพิ่มรายวิชาแล้ว', true);
+        loadWorkspace();
+      } else {
+        showMsg(appMsg, res.message || 'เพิ่มรายวิชาไม่สำเร็จ', false);
+      }
+    });
+
+    document.getElementById('saveResultBtn').addEventListener('click', async () => {
+      const studentName = document.getElementById('resStudent').value.trim();
+      const score = Number(document.getElementById('resScore').value || 0);
+      const total = Number(document.getElementById('resTotal').value || 20);
+      if (!studentName) return showMsg(appMsg, 'กรอกชื่อนักเรียนก่อน', false);
+      const res = await apiPost({
+        action: 'saveResult',
+        username: currentUser,
+        studentName,
+        score,
+        total
+      });
+      if (res.ok) {
+        document.getElementById('resStudent').value = '';
+        showMsg(appMsg, 'บันทึกผลคะแนนเรียบร้อย', true);
+        loadWorkspace();
+      } else {
+        showMsg(appMsg, res.message || 'บันทึกไม่สำเร็จ', false);
+      }
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadWorkspace);
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      currentUser = '';
+      appView.classList.add('hidden');
+      authView.classList.remove('hidden');
+    });
+
+    const saved = sessionStorage.getItem(SESSION_KEY);
+    if (saved) openApp(saved);
+  </script>
+</body>
+</html>
