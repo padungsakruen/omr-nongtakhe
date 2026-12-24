@@ -581,7 +581,7 @@
     // ---------- LOGIN ----------
     async function loginRequest(username, password) {
       // ถ้ายังไม่ใส่ URL จริง จะจำลองล็อกอินไว้ทดสอบ UI ก่อน
-      if (!GAS_API_URL || GAS_API_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
+      if (!GAS_API_URL || GAS_API_URL === const GAS_API_URL = 'https://script.google.com/macros/s/<รหัสจริงของครูบี>/exec';) {
         const u = username.trim().toLowerCase();
         return {
           ok: true,
