@@ -4,126 +4,95 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบตรวจข้อสอบ OMR - โรงเรียนวัดหนองตะเฆ่</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #256827;
-      --primary-hover: #1d541f;
-      --primary-soft: #eef5ee;
-      --bg: #f6f8f7;
+      --bg: #eef4ef;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d1d5db;
-      --border-light: #e5e7eb;
-      --danger: #dc2626;
-      --radius: 14px;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      --primary: #2f6b2f;
+      --primary-dark: #235323;
+      --accent: #f28c28;
+      --text: #1f2d22;
+      --muted: #647468;
+      --border: #d5dfd7;
+      --danger-bg: #fdecec;
+      --danger-text: #a61b1b;
+      --ok-bg: #e7f6ea;
+      --ok-text: #1d6b2d;
     }
-
-    * { box-sizing: border-box; font-family: 'Noto Sans Thai', sans-serif; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-    }
-
-    .hidden { display: none !important; }
-
-    /* ---------- LOGIN SCREEN ---------- */
-    .login-wrapper {
-      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-
     .login-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: var(--card);
-      border-radius: 20px;
-      padding: 36px 28px 32px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border-light);
-      text-align: center;
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: 0 14px 36px rgba(24, 48, 29, 0.10);
+      border: 1px solid var(--border);
     }
-
-    .school-logo {
-      width: 96px;
-      height: 96px;
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+      min-height: 76px;
+      align-items: center;
+    }
+    .logo-wrap img {
+      max-width: 88px;
+      max-height: 88px;
       object-fit: contain;
-      margin-bottom: 12px;
+      display: block;
     }
-
-    .login-title {
-      font-size: 22px;
-      font-weight: 700;
+    .school-title {
+      text-align: center;
       margin: 0;
-      color: var(--text);
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
-
-    .login-subtitle {
-      font-size: 16px;
+    .system-sub {
+      text-align: center;
+      margin: 6px 0 24px;
+      font-size: 1rem;
       font-weight: 600;
       color: var(--primary);
-      margin: 4px 0 26px;
     }
-
-    .form-group {
-      text-align: left;
-      margin-bottom: 16px;
-    }
-
-    .form-label {
+    .field { margin-bottom: 16px; }
+    .field label {
       display: block;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 0.92rem;
+      font-weight: 600;
       margin-bottom: 6px;
-      color: #374151;
     }
-
-    .input-wrap {
+    .input-box {
       position: relative;
       display: flex;
       align-items: center;
     }
-
-    .input-icon {
-      position: absolute;
-      left: 12px;
-      color: var(--muted);
-      pointer-events: none;
-      display: flex;
-    }
-
-    .form-input, .form-select {
+    .input-box input {
       width: 100%;
-      height: 44px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0 12px;
-      font-size: 14px;
+      padding: 13px 44px 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
       background: #fff;
       color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
-
-    .input-wrap .form-input {
-      padding-left: 38px;
-      padding-right: 40px;
-    }
-
-    .form-input:focus, .form-select:focus {
+    .input-box input:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 104, 39, 0.12);
+      box-shadow: 0 0 0 3px rgba(47, 107, 47, 0.12);
     }
-
     .toggle-pw {
       position: absolute;
       right: 10px;
@@ -131,698 +100,316 @@
       border: none;
       cursor: pointer;
       color: var(--muted);
-      padding: 4px;
-      display: flex;
-      align-items: center;
+      font-size: 0.88rem;
+      padding: 4px 6px;
     }
-
     .remember-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 10px 0 20px;
-      font-size: 13px;
-      color: #374151;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .remember-row input {
-      accent-color: var(--primary);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 46px;
-      padding: 0 18px;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .btn:active { transform: scale(0.99); }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline {
-      background: #fff;
-      color: var(--primary);
-      border: 1px solid var(--primary);
-      height: 40px;
-      font-size: 13px;
-    }
-    .btn-outline:hover { background: var(--primary-soft); }
-
-    .error-box {
-      background: #fef2f2;
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      text-align: left;
-    }
-
-    /* ---------- DASHBOARD ---------- */
-    .topbar {
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      gap: 10px;
+      margin: 12px 0 20px;
+      font-size: 0.92rem;
     }
-
-    .topbar-left {
+    .remember-row label {
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-
-    .topbar-logo {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 50%;
-      padding: 2px;
-    }
-
-    .topbar-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
-    .topbar-sub { font-size: 12px; opacity: 0.9; }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    .badge-admin {
-      background: #fef08a;
-      color: #713f12;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .btn-logout {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 13px;
+      gap: 8px;
       cursor: pointer;
-    }
-    .btn-logout:hover { background: rgba(255,255,255,0.28); }
-
-    .container {
-      max-width: 900px;
-      margin: 20px auto;
-      padding: 0 16px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
       margin: 0;
     }
+    .btn-login {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-login:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .alert.show { display: block; }
+    .alert.error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #f4c2c2; }
+    .alert.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #b8e0c2; }
 
-    .grid-2x2 {
+    .dash-card {
+      display: none;
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 28px 26px;
+      box-shadow: 0 14px 36px rgba(24, 48, 29, 0.10);
+      border: 1px solid var(--border);
+    }
+    .dash-card.show { display: block; }
+    .dash-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #fff2e4;
+      color: #9a4d06;
+      border: 1px solid #f7cfa3;
+    }
+    .grid-actions {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
     }
-
-    @media (max-width: 600px) {
-      .grid-2x2 { grid-template-columns: 1fr; }
-    }
-
-    /* ---------- QUIZ KEY ---------- */
-    .quiz-key-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 460px;
-      overflow-y: auto;
-      padding-right: 4px;
-      margin-bottom: 16px;
-    }
-
-    .key-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      background: #fafafa;
-    }
-
-    .key-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .q-num {
-      width: 28px;
-      font-weight: 600;
-      font-size: 14px;
+    .action-tile {
+      display: block;
+      text-decoration: none;
       color: var(--text);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: #f9fbf9;
+      font-weight: 700;
     }
-
-    .bubble-group {
-      display: flex;
-      gap: 8px;
-    }
-
-    .bubble-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1.5px solid #9ca3af;
-      background: #fff;
-      color: #374151;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .bubble-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .q-score {
-      font-size: 12px;
+    .action-tile span {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.86rem;
+      font-weight: 500;
       color: var(--muted);
     }
-
-    /* ---------- COLLAPSIBLE STUDENTS ---------- */
-    .collapse-toggle {
-      width: 100%;
-      background: none;
-      border: none;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .student-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 14px;
-    }
-
-    .student-table th, .student-table td {
-      border-bottom: 1px solid var(--border-light);
-      padding: 8px 10px;
-      text-align: left;
-    }
-
-    .student-table th {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 600;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #111827;
-      color: #fff;
+    .btn-logout {
       padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-      z-index: 100;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <!-- หน้าล็อกอิน -->
+  <section id="loginView" class="login-card">
+    <div class="logo-wrap">
+      <img
+        id="schoolLogo"
+        src="assets/logo-nongtakhe.png"
+        alt="ตราโรงเรียนวัดหนองตะเฆ่"
+        onerror="this.style.display='none';"
+      />
+    </div>
+    <h1 class="school-title">โรงเรียนวัดหนองตะเฆ่</h1>
+    <div class="system-sub">ระบบตรวจข้อสอบ OMR</div>
 
-  <!-- ===================== LOGIN VIEW ===================== -->
-  <section id="loginView" class="login-wrapper">
-    <div class="login-card">
-      <img src="assets/logo-nongtakhe.png" alt="โลโก้โรงเรียนวัดหนองตะเฆ่" class="school-logo" onerror="this.style.visibility='hidden'" />
-      <h1 class="login-title">โรงเรียนวัดหนองตะเฆ่</h1>
-      <p class="login-subtitle">ระบบตรวจข้อสอบ OMR</p>
-
-      <div id="loginError" class="error-box hidden"></div>
-
-      <form id="loginForm" autocomplete="on">
-        <div class="form-group">
-          <label class="form-label" for="username">ชื่อผู้ใช้งาน</label>
-          <div class="input-wrap">
-            <span class="input-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-            </span>
-            <input id="username" class="form-input" type="text" placeholder="ชื่อผู้ใช้งาน (Username)" required />
-          </div>
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="username">ชื่อผู้ใช้งาน</label>
+        <div class="input-box">
+          <input id="username" name="username" type="text" placeholder="เช่น admin_ntk, p1, p3" required />
         </div>
+      </div>
 
-        <div class="form-group">
-          <label class="form-label" for="password">รหัสผ่าน</label>
-          <div class="input-wrap">
-            <span class="input-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            </span>
-            <input id="password" class="form-input" type="password" placeholder="รหัสผ่าน (Password)" required />
-            <button type="button" id="togglePasswordBtn" class="toggle-pw" aria-label="แสดงหรือซ่อนรหัสผ่าน">
-              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
+      <div class="field">
+        <label for="password">รหัสผ่าน</label>
+        <div class="input-box">
+          <input id="password" name="password" type="password" placeholder="กรอกรหัสผ่าน" required />
+          <button type="button" id="togglePw" class="toggle-pw">แสดง</button>
         </div>
+      </div>
 
-        <label class="remember-row">
-          <input type="checkbox" id="rememberMe" checked />
-          <span>จดจำการเข้าสู่ระบบ</span>
+      <div class="remember-row">
+        <label>
+          <input id="rememberSession" type="checkbox" />
+          <span>จดจำการเข้าสู่ระบบ (เฉพาะเซสชันนี้)</span>
         </label>
+      </div>
 
-        <button type="submit" id="loginBtn" class="btn btn-primary">
-          <span>เข้าสู่ระบบตรวจข้อสอบ</span>
-          <span>→</span>
-        </button>
-      </form>
+      <button id="loginBtn" type="submit" class="btn-login">เข้าสู่ระบบตรวจข้อสอบ →</button>
+      <div id="loginAlert" class="alert" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- หน้าหลักหลังล็อกอินสำเร็จ -->
+  <section id="dashView" class="dash-card">
+    <div class="dash-top">
+      <div>
+        <h2 id="welcomeText" style="margin:0 0 6px;">ยินดีต้อนรับ</h2>
+        <span id="roleBadge" class="badge">TEACHER</span>
+      </div>
+      <button id="logoutBtn" type="button" class="btn-logout">ออกจากระบบ</button>
+    </div>
+
+    <div class="grid-actions">
+      <a class="action-tile" href="answer_sheet.html">
+        พิมพ์กระดาษคำตอบ OMR
+        <span>เปิดหน้าสร้างและพิมพ์กระดาษคำตอบ (2 ชุด/A4)</span>
+      </a>
+      <div class="action-tile" style="cursor:default;">
+        สถานะการเชื่อมต่อฐานข้อมูล
+        <span id="apiStatusText">เชื่อมต่อ Apps Script สำเร็จ</span>
+      </div>
     </div>
   </section>
 
-  <!-- ===================== DASHBOARD VIEW ===================== -->
-  <section id="appView" class="hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <img src="assets/logo-nongtakhe.png" alt="โลโก้โรงเรียน" class="topbar-logo" onerror="this.style.display='none'" />
-        <div>
-          <div class="topbar-title">ระบบสแกนตรวจข้อสอบ OMR</div>
-          <div class="topbar-sub">โรงเรียนวัดหนองตะเฆ่</div>
-        </div>
-      </div>
-      <div class="topbar-right">
-        <span id="roleBadge" class="badge-admin hidden">ADMIN</span>
-        <span id="displayUser">-</span>
-        <button id="logoutBtn" class="btn-logout">ออก</button>
-      </div>
-    </header>
-
-    <main class="container">
-      <!-- SETTINGS 2x2 -->
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">ตั้งค่าชุดข้อสอบและจำนวนข้อ</h2>
-          <button id="openPrintBtn" class="btn btn-outline">พิมพ์กระดาษคำตอบ</button>
-        </div>
-
-        <div class="grid-2x2">
-          <div class="form-group">
-            <label class="form-label" for="subjectSelect">วิชา</label>
-            <select id="subjectSelect" class="form-select"></select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="classSelect">ชั้นเรียน</label>
-            <select id="classSelect" class="form-select"></select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="questionCountSelect">จำนวนข้อ</label>
-            <select id="questionCountSelect" class="form-select">
-              <option value="10">10 ข้อ</option>
-              <option value="20">20 ข้อ</option>
-              <option value="30" selected>30 ข้อ</option>
-              <option value="40">40 ข้อ</option>
-              <option value="50">50 ข้อ</option>
-              <option value="__custom__">+ กำหนดเอง...</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="choiceCountSelect">จำนวนตัวเลือก</label>
-            <select id="choiceCountSelect" class="form-select">
-              <option value="3">3 ตัวเลือก (ก-ค)</option>
-              <option value="4" selected>4 ตัวเลือก (ก-ง)</option>
-              <option value="5">5 ตัวเลือก (ก-จ)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- QUIZ KEY -->
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">เฉลยข้อสอบ (QUIZ KEY) <span id="keyRangeLabel" style="font-weight:400; color:#6b7280; font-size:13px;"></span></h2>
-        </div>
-        <div id="quizKeyList" class="quiz-key-list"></div>
-        <button id="saveKeyBtn" class="btn btn-primary">บันทึกคีย์</button>
-      </div>
-
-      <!-- COLLAPSIBLE STUDENT LIST -->
-      <div class="card">
-        <button id="toggleStudentsBtn" class="collapse-toggle" type="button">
-          <h2 class="card-title">รายชื่อนักเรียนชั้น <span id="studentClassTitle">ป.6</span> (<span id="studentCount">0</span> คน)</h2>
-          <span id="collapseArrow">▼</span>
-        </button>
-        <div id="studentsPanel" class="hidden">
-          <table class="student-table">
-            <thead>
-              <tr>
-                <th style="width:70px;">เลขที่</th>
-                <th>ชื่อ - สกุล</th>
-              </tr>
-            </thead>
-            <tbody id="studentTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
-  </section>
-
-  <div id="toast" class="toast hidden"></div>
-
   <script>
-    // ======== ตั้งค่า URL ของ Google Apps Script Web App ตรงนี้ ========
-    const GAS_API_URL = 'https://script.google.com/macros/library/d/1cbPuZs1I_VvLctHSMdx6O8kWJ9KH89rdnciOb5JCk627g3fFePX16KNi/10';
-
-    const CHOICES = ['ก', 'ข', 'ค', 'ง', 'จ'];
-    const STORAGE_KEY = 'omr_ntk_session';
-
-    let state = {
-      user: null,
-      subjects: ['คณิตศาสตร์', 'ภาษาไทย', 'ภาษาอังกฤษ', 'วิทยาศาสตร์'],
-      classes: ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3'],
-      questionCount: 30,
-      choiceCount: 4,
-      answerKey: {},
-      studentsByClass: {}
-    };
+    // วางลิงก์ Web App (/exec) ของ version 10 ที่นี่เท่านั้น
+    const GAS_API_URL = 'https://script.google.com/macros/s/REPLACE_WITH_YOUR_EXEC_URL/exec';
+    const SESSION_KEY = 'omr_ntk_active_user';
 
     const $ = id => document.getElementById(id);
 
-    function showToast(msg) {
-      const t = $('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    function showAlert(type, message) {
+      const el = $('loginAlert');
+      el.className = 'alert show ' + type;
+      el.textContent = message;
     }
 
-    // ---------- PASSWORD TOGGLE ----------
-    $('togglePasswordBtn').addEventListener('click', () => {
-      const pw = $('password');
-      const isHidden = pw.type === 'password';
-      pw.type = isHidden ? 'text' : 'password';
-      $('eyeIcon').innerHTML = isHidden
-        ? '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.16 4.19"/>'
-        : '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
-    });
+    function clearAlert() {
+      const el = $('loginAlert');
+      el.className = 'alert';
+      el.textContent = '';
+    }
 
-    // ---------- LOGIN ----------
-    async function loginRequest(username, password) {
-      // ถ้ายังไม่ใส่ URL จริง จะจำลองล็อกอินไว้ทดสอบ UI ก่อน
-      if (!GAS_API_URL || GAS_API_URL === const GAS_API_URL = 'https://script.google.com/macros/s/<รหัสจริงของครูบี>/exec';) {
-        const u = username.trim().toLowerCase();
-        return {
-          ok: true,
-          user: { username: u, role: u === 'admin_ntk' ? 'admin' : 'teacher' }
-        };
+    function setLoading(isLoading) {
+      const btn = $('loginBtn');
+      btn.disabled = isLoading;
+      btn.textContent = isLoading ? 'กำลังตรวจสอบบัญชี...' : 'เข้าสู่ระบบตรวจข้อสอบ →';
+    }
+
+    function renderDashboard(user) {
+      $('loginView').style.display = 'none';
+      $('dashView').classList.add('show');
+      const name = user.displayName || user.username;
+      $('welcomeText').textContent = `สวัสดีครับ ${name} (${user.username})`;
+      $('roleBadge').textContent = (user.role || 'teacher').toUpperCase();
+    }
+
+    function renderLogin() {
+      $('dashView').classList.remove('show');
+      $('loginView').style.display = 'block';
+    }
+
+    async function postToGas(payload) {
+      if (!GAS_API_URL || GAS_API_URL.includes('REPLACE_WITH_YOUR_EXEC_URL') || !GAS_API_URL.endsWith('/exec')) {
+        throw new Error('ยังไม่ได้ตั้งค่า GAS_API_URL เป็นลิงก์ /exec ที่ถูกต้องใน index.html');
       }
+
+      // ใช้ text/plain เพื่อเลี่ยง preflight CORS ของ Google Apps Script Web App
       const res = await fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'login', username, password })
+        body: JSON.stringify(payload)
       });
-      return await res.json();
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error('เซิร์ฟเวอร์ไม่ได้ส่ง JSON กลับมา (อาจติดสิทธิ์การเข้าถึง Web App)');
+      }
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: เชื่อมต่อระบบไม่สำเร็จ`);
+      }
+      return data;
     }
+
+    $('togglePw').addEventListener('click', () => {
+      const input = $('password');
+      const isPw = input.type === 'password';
+      input.type = isPw ? 'text' : 'password';
+      $('togglePw').textContent = isPw ? 'ซ่อน' : 'แสดง';
+    });
 
     $('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const err = $('loginError');
-      err.classList.add('hidden');
+      clearAlert();
 
-      const username = $('username').value.trim();
+      const username = $('username').value.trim().toLowerCase();
       const password = $('password').value;
-      if (!username || !password) return;
 
-      $('loginBtn').disabled = true;
+      if (!username || !password) {
+        showAlert('error', 'กรุณากรอกชื่อผู้ใช้งานและรหัสผ่าน');
+        return;
+      }
+
+      setLoading(true);
       try {
-        const data = await loginRequest(username, password);
-        if (!data.ok) {
-          err.textContent = data.message || 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
-          err.classList.remove('hidden');
+        const data = await postToGas({ action: 'login', username, password });
+
+        if (!data || data.ok !== true || !data.user) {
+          showAlert('error', (data && data.message) || 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง');
           return;
         }
-        state.user = data.user;
-        if ($('rememberMe').checked) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.user));
+
+        const cleanUser = {
+          username: String(data.user.username || username).toLowerCase(),
+          displayName: String(data.user.displayName || data.user.username || username),
+          role: String(data.user.role || 'teacher').toLowerCase()
+        };
+
+        if ($('rememberSession').checked) {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(cleanUser));
         } else {
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data.user));
+          sessionStorage.removeItem(SESSION_KEY);
         }
-        enterApp();
-      } catch (ex) {
-        err.textContent = 'เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
-        err.classList.remove('hidden');
+
+        $('password').value = '';
+        renderDashboard(cleanUser);
+      } catch (err) {
+        // ห้าม fallback เป็น P3 เด็ดขาด ให้แสดงสาเหตุจริงเสมอ
+        showAlert('error', 'เข้าสู่ระบบไม่สำเร็จ: ' + (err && err.message ? err.message : 'เครือข่ายขัดข้อง'));
       } finally {
-        $('loginBtn').disabled = false;
+        setLoading(false);
       }
     });
 
     $('logoutBtn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      sessionStorage.removeItem(STORAGE_KEY);
-      state.user = null;
-      $('appView').classList.add('hidden');
-      $('loginView').classList.remove('hidden');
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem('omr_ntk_session');
       $('password').value = '';
+      clearAlert();
+      renderLogin();
     });
 
-    // ---------- DROPDOWNS ----------
-    function renderSelect(el, items, addLabel, selectedValue) {
-      el.innerHTML = '';
-      items.forEach(item => {
-        const opt = document.createElement('option');
-        opt.value = item;
-        opt.textContent = item;
-        if (item === selectedValue) opt.selected = true;
-        el.appendChild(opt);
-      });
-      const addOpt = document.createElement('option');
-      addOpt.value = '__add__';
-      addOpt.textContent = addLabel;
-      el.appendChild(addOpt);
-    }
+    // ล้าง key เก่าที่อาจเคยจำค่าค้างไว้
+    localStorage.removeItem('omr_ntk_session');
 
-    $('subjectSelect').addEventListener('change', (e) => {
-      if (e.target.value === '__add__') {
-        const name = prompt('กรอกชื่อวิชาใหม่:');
-        if (name && name.trim()) {
-          const clean = name.trim();
-          if (!state.subjects.includes(clean)) state.subjects.push(clean);
-          renderSelect($('subjectSelect'), state.subjects, '+ เพิ่มวิชาใหม่...', clean);
-          showToast('เพิ่มวิชา "' + clean + '" แล้ว');
-        } else {
-          e.target.value = state.subjects[0];
-        }
-      }
-    });
-
-    $('classSelect').addEventListener('change', (e) => {
-      if (e.target.value === '__add__') {
-        const name = prompt('กรอกชื่อชั้นเรียนใหม่ (เช่น ป.6/1):');
-        if (name && name.trim()) {
-          const clean = name.trim();
-          if (!state.classes.includes(clean)) state.classes.push(clean);
-          renderSelect($('classSelect'), state.classes, '+ เพิ่มชั้นเรียนใหม่...', clean);
-          showToast('เพิ่มชั้นเรียน "' + clean + '" แล้ว');
-        } else {
-          e.target.value = state.classes[0];
-        }
-      }
-      renderStudents();
-    });
-
-    $('questionCountSelect').addEventListener('change', (e) => {
-      if (e.target.value === '__custom__') {
-        const val = parseInt(prompt('ระบุจำนวนข้อสอบ (1–100):', state.questionCount), 10);
-        if (val >= 1 && val <= 100) {
-          state.questionCount = val;
-          const customOpt = document.createElement('option');
-          customOpt.value = String(val);
-          customOpt.textContent = val + ' ข้อ';
-          e.target.insertBefore(customOpt, e.target.lastElementChild);
-          e.target.value = String(val);
-        } else {
-          e.target.value = String(state.questionCount);
-        }
-      } else {
-        state.questionCount = parseInt(e.target.value, 10);
-      }
-      renderQuizKey();
-    });
-
-    $('choiceCountSelect').addEventListener('change', (e) => {
-      state.choiceCount = parseInt(e.target.value, 10);
-      renderQuizKey();
-    });
-
-    // ---------- QUIZ KEY ----------
-    function renderQuizKey() {
-      const list = $('quizKeyList');
-      list.innerHTML = '';
-      $('keyRangeLabel').textContent = `ข้อ 1 - ${state.questionCount}`;
-
-      for (let q = 1; q <= state.questionCount; q++) {
-        const row = document.createElement('div');
-        row.className = 'key-row';
-
-        const left = document.createElement('div');
-        left.className = 'key-left';
-
-        const num = document.createElement('span');
-        num.className = 'q-num';
-        num.textContent = q + '.';
-        left.appendChild(num);
-
-        const group = document.createElement('div');
-        group.className = 'bubble-group';
-
-        for (let c = 0; c < state.choiceCount; c++) {
-          const label = CHOICES[c];
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'bubble-btn' + (state.answerKey[q] === label ? ' active' : '');
-          btn.textContent = label;
-          btn.addEventListener('click', () => {
-            state.answerKey[q] = label;
-            renderQuizKey();
-          });
-          group.appendChild(btn);
-        }
-
-        left.appendChild(group);
-        row.appendChild(left);
-
-        const score = document.createElement('span');
-        score.className = 'q-score';
-        score.textContent = '1 คะแนน';
-        row.appendChild(score);
-
-        list.appendChild(row);
-      }
-    }
-
-    $('saveKeyBtn').addEventListener('click', () => {
-      const payload = {
-        subject: $('subjectSelect').value,
-        className: $('classSelect').value,
-        questionCount: state.questionCount,
-        choiceCount: state.choiceCount,
-        answerKey: state.answerKey
-      };
-      localStorage.setItem('omr_ntk_last_key', JSON.stringify(payload));
-      showToast('บันทึกคีย์เฉลยเรียบร้อยแล้ว');
-    });
-
-    // ---------- COLLAPSIBLE STUDENTS ----------
-    $('toggleStudentsBtn').addEventListener('click', () => {
-      const panel = $('studentsPanel');
-      const hidden = panel.classList.toggle('hidden');
-      $('collapseArrow').textContent = hidden ? '▼' : '▲';
-    });
-
-    function renderStudents() {
-      const cls = $('classSelect').value;
-      $('studentClassTitle').textContent = cls;
-      const students = state.studentsByClass[cls] || [];
-      $('studentCount').textContent = students.length;
-
-      const tbody = $('studentTableBody');
-      if (!students.length) {
-        tbody.innerHTML = '<tr><td colspan="2" style="color:#6b7280; text-align:center;">ยังไม่มีรายชื่อนักเรียนในชั้นนี้</td></tr>';
-        return;
-      }
-      tbody.innerHTML = students.map(s => `
-        <tr>
-          <td>${s.no}</td>
-          <td>${s.name}</td>
-        </tr>
-      `).join('');
-    }
-
-    // ---------- PRINT ANSWER SHEET ----------
-    $('openPrintBtn').addEventListener('click', () => {
-      const params = new URLSearchParams({
-        subject: $('subjectSelect').value,
-        class: $('classSelect').value,
-        q: state.questionCount,
-        c: state.choiceCount
-      });
-      window.open(`answer_sheet.html?${params.toString()}`, '_blank');
-    });
-
-    // ---------- INIT APP ----------
-    function enterApp() {
-      $('loginView').classList.add('hidden');
-      $('appView').classList.remove('hidden');
-      $('displayUser').textContent = state.user.username;
-      $('roleBadge').classList.toggle('hidden', state.user.role !== 'admin');
-
-      renderSelect($('subjectSelect'), state.subjects, '+ เพิ่มวิชาใหม่...', state.subjects[0]);
-      renderSelect($('classSelect'), state.classes, '+ เพิ่มชั้นเรียนใหม่...', 'ป.6');
-      renderQuizKey();
-      renderStudents();
-    }
-
-    (function bootstrap() {
-      const saved = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+    // กู้คืนเฉพาะเซสชันปัจจุบัน (หากผู้ใช้ติ๊กไว้)
+    try {
+      const saved = sessionStorage.getItem(SESSION_KEY);
       if (saved) {
-        try {
-          state.user = JSON.parse(saved);
-          if (state.user && state.user.username) enterApp();
-        } catch (_) {}
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.username) {
+          renderDashboard(parsed);
+        }
       }
-    })();
+    } catch {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
   </script>
 </body>
 </html>
