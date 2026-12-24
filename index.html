@@ -137,7 +137,7 @@
       <div id="menuDetailPane" class="card" style="border-top:0; border-radius:0 0 12px 12px;">
         <div class="meta-box">
           <div class="meta-row"><span class="meta-label">ชั้นเรียน</span><span class="meta-val" id="metaGrade">-</span></div>
-          <div class="meta-row"><span class="meta-label">กระดาษคำตอบ</span><span class="meta-val">20 Question Form (1)</span></div>
+          <div class="meta-row"><span class="meta-label">นักเรียนทั้งหมดในชีต</span><span class="meta-val" id="metaStudentsTotal">0</span></div>
           <div class="meta-row"><span class="meta-label">วันที่</span><span class="meta-val" id="metaDate">-</span></div>
           <div class="meta-row"><span class="meta-label">ข้อสอบ</span><span class="meta-val" id="metaKeysCount">0</span></div>
           <div class="meta-row"><span class="meta-label">คำถาม</span><span class="meta-val" id="metaQuestions">0</span></div>
@@ -263,7 +263,7 @@
       teachers: [],
       targetTeacher: '__all__',
       students: [],
-      grades: ['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6','ม.3'],
+      grades: ['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6','ม.1','ม.2','ม.3'],
       activeGrade: 'ป.3',
       subjects: [],
       activeSubject: '',
@@ -284,7 +284,7 @@
     async function apiPost(payload) {
       const res = await fetch(OMR_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const text = await res.text();
-      try { return JSON.parse(text); } catch { return { ok: false, message: 'ตอบกลับไม่ใช่ JSON' }; }
+      try { return JSON.parse(text); } catch { return { ok: false, message: 'หลังบ้านตอบกลับไม่ใช่ JSON (เช็ก URL /exec หรือสิทธิ์การเข้าถึงเป็น Everyone)' }; }
     }
 
     function showScreen(id, title) {
@@ -324,7 +324,7 @@
       });
       if (!data.ok) {
         if (data.error === 'SESSION_INVALID') { logout(); return showMsg(authMsg, data.message || 'เซสชันหมดอายุ', false); }
-        return showMsg(appMsg, data.message || 'โหลดข้อมูลไม่สำเร็จ', false);
+        return showMsg(appMsg, data.message || data.error || 'โหลดข้อมูลไม่สำเร็จ', false);
       }
       state.role = data.role || session.role || 'teacher';
       state.teachers = data.teachers || [];
@@ -362,6 +362,7 @@
       const k = getCurrentKey();
       document.getElementById('activeQuizTitle').textContent = k ? (k.title || k.keyId) : 'm 3';
       document.getElementById('metaGrade').textContent = state.activeGrade || (k && k.grade) || '-';
+      document.getElementById('metaStudentsTotal').textContent = String(state.students.length);
       document.getElementById('metaDate').textContent = (k && String(k.updatedAt || '').slice(0, 10)) || new Date().toISOString().slice(0, 10);
       document.getElementById('metaKeysCount').textContent = String(state.keys.length);
       document.getElementById('metaQuestions').textContent = String(k ? ((k.answers || []).length || k.numQuestions || 0) : 0);
@@ -397,7 +398,7 @@
 
     function renderStudentSelect() {
       const sel = document.getElementById('studentSelect');
-      const list = state.students.filter(s => !state.activeGrade || s.grade === state.activeGrade);
+      const list = state.students.filter(s => !state.activeGrade || String(s.grade).trim() === String(state.activeGrade).trim());
       sel.innerHTML = '<option value="">-- เลือกจากรายชื่อนักเรียน --</option>' +
         list.map(s => {
           const label = `${s.studentNo ? 'เลขที่ ' + s.studentNo + ' ' : ''}${s.studentName}`;
@@ -406,7 +407,7 @@
     }
 
     function renderStudents() {
-      const list = state.students.filter(s => !state.activeGrade || s.grade === state.activeGrade);
+      const list = state.students.filter(s => !state.activeGrade || String(s.grade).trim() === String(state.activeGrade).trim());
       document.getElementById('stuGradeLabel').textContent = state.activeGrade || '-';
       document.getElementById('studentsCount').textContent = String(list.length);
       document.getElementById('studentsBody').innerHTML = list.length
@@ -522,7 +523,6 @@
       return picked;
     }
 
-    // Events
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const res = await apiPost({ action: 'login', username: document.getElementById('username').value.trim().toLowerCase(), password: document.getElementById('password').value });
@@ -574,6 +574,7 @@
       if (!subject) return;
       const res = await apiPost({ action: 'saveSubject', username: session.username, token: session.token, subject });
       if (res.ok) { state.activeSubject = subject; document.getElementById('newSubjectInput').value = ''; loadWorkspace(); }
+      else showMsg(appMsg, res.message || res.error || 'เพิ่มวิชาไม่สำเร็จ', false);
     });
     document.getElementById('subjectChips').addEventListener('click', async (e) => {
       const del = e.target.dataset.delSubject;
@@ -587,7 +588,7 @@
       const shared = document.getElementById('stuSharedCheck').checked;
       const res = await apiPost({ action: 'saveStudent', username: session.username, token: session.token, student: { grade: state.activeGrade, studentNo, studentName, shared } });
       if (res.ok) { document.getElementById('stuNoInput').value = ''; document.getElementById('stuNameInput').value = ''; showMsg(appMsg, 'บันทึกรายชื่อนักเรียนแล้ว', true); loadWorkspace(); }
-      else showMsg(appMsg, res.message || 'บันทึกรายชื่อไม่สำเร็จ', false);
+      else showMsg(appMsg, res.message || res.error || 'บันทึกรายชื่อไม่สำเร็จ', false);
     });
     document.getElementById('studentSelect').addEventListener('change', (e) => {
       if (e.target.value) document.getElementById('scanStudentInput').value = e.target.value;
@@ -612,7 +613,7 @@
       const numChoices = Number(document.getElementById('keyChoicesInput').value || 5);
       const res = await apiPost({ action: 'saveKey', username: session.username, token: session.token, keyData: { keyId, title, grade: state.activeGrade, subject: state.activeSubject, numQuestions, numChoices, scriptType: 'en', answers: state.draftMain.slice(0, numQuestions) } });
       if (res.ok) { showMsg(appMsg, 'บันทึกคีย์เรียบร้อย', true); loadWorkspace(); }
-      else showMsg(appMsg, res.message || 'บันทึกคีย์ไม่สำเร็จ', false);
+      else showMsg(appMsg, res.message || res.error || 'บันทึกคีย์ไม่สำเร็จ', false);
     });
     async function startCamera() {
       stopCamera();
@@ -656,6 +657,7 @@
       let score = 0; for (let i = 0; i < total; i++) if (ansKey[i] && state.scanAnswers[i] === ansKey[i]) score++;
       const res = await apiPost({ action: 'saveResult', username: session.username, token: session.token, resultData: { resultId: 'res_' + Date.now(), keyId: k.keyId, title: k.title, grade: state.activeGrade || k.grade, subject: state.activeSubject || k.subject, studentName, score, total, answers: state.scanAnswers, scannedAt: new Date().toISOString() } });
       if (res.ok) { document.getElementById('scanStudentInput').value = ''; document.getElementById('studentSelect').value = ''; state.scanAnswers = Array(total).fill(''); renderScanBubbles(); showMsg(appMsg, `บันทึกผลสอบ ${score}/${total} เรียบร้อย`, true); loadWorkspace(); }
+      else showMsg(appMsg, res.message || res.error || 'บันทึกผลสอบไม่สำเร็จ', false);
     });
     document.getElementById('resultsBody').addEventListener('click', async (e) => {
       const id = e.target.dataset.delRes; if (!id) return;
