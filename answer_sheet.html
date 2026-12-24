@@ -1,309 +1,607 @@
-https://script.google.com/macros/s/AKfycbxZytW8wd6Vv7FhFdt86802Z36rf0LXZNWY6ZPRdyLJHcT-k-07e1w6feI5tI3dZvax/exec<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>พิมพ์กระดาษคำตอบ OMR (A4) - โรงเรียนวัดหนองตะเฆ่</title>
+  <title>พิมพ์กระดาษคำตอบ OMR - โรงเรียนวัดหนองตะเฆ่</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --green: #256827;
-      --green-dark: #1b4f1d;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
+      --primary: #256827;
+      --primary-soft: #eef5ee;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; font-family: 'Noto Sans Thai', sans-serif; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: #e2e8f0;
+      background: #eef2f0;
       color: var(--text);
     }
 
-    /* แถบควบคุม (ซ่อนตอนสั่งพิมพ์) */
-    .toolbar {
-      background: var(--green);
-      color: #fff;
-      padding: 14px 18px;
+    /* ---------- CONTROL BAR (HIDDEN ON PRINT) ---------- */
+    .control-wrap {
+      max-width: 920px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+
+    .control-card {
+      background: #fff;
+      border: 1px solid #dce2df;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    .control-top {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      align-items: flex-end;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 12px; font-weight: 700; opacity: .95; }
-    .field input, .field select {
-      padding: 8px 10px;
-      border: 0;
-      border-radius: 8px;
-      font-size: 14px;
-      min-width: 120px;
-    }
-    .btn {
-      padding: 9px 16px;
-      border: 0;
-      border-radius: 8px;
-      font-size: 14px;
+
+    .control-title {
+      font-size: 18px;
       font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .mode-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .mode-box { grid-template-columns: 1fr; }
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 9px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .btn-print { background: #fff; color: var(--green-dark); }
-    .btn-back { background: rgba(255,255,255,.18); color: #fff; text-decoration: none; }
 
-    /* กระดาษ A4 */
-    .sheet-wrap {
-      padding: 20px;
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #f3f4f6; color: #111827; border: 1px solid var(--border); }
+
+    /* ---------- A4 SHEET ---------- */
+    .pages {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 10px 0 36px;
     }
-    .a4-page {
+
+    .page-a4 {
       width: 210mm;
       min-height: 297mm;
       background: #fff;
-      padding: 12mm;
-      box-shadow: 0 8px 28px rgba(0,0,0,.15);
-      position: relative;
+      padding: 7mm 8mm;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.12);
     }
-    .omr-frame {
+
+    .sheet-half {
       position: relative;
-      border: 1.5px solid #000;
-      padding: 14mm 12mm 12mm;
-      flex: 1;
-    }
-
-    /* จุดอ้างอิงสี่เหลี่ยมดำ 4 มุม (Corner Markers) */
-    .marker {
-      position: absolute;
-      width: 10mm;
-      height: 10mm;
-      background: #000;
-    }
-    .marker.tl { top: 2.5mm; left: 2.5mm; }
-    .marker.tr { top: 2.5mm; right: 2.5mm; }
-    .marker.bl { bottom: 2.5mm; left: 2.5mm; }
-    .marker.br { bottom: 2.5mm; right: 2.5mm; }
-
-    .sheet-header {
-      text-align: center;
-      border-bottom: 1.5px solid #000;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
-    .sheet-header h1 { margin: 0; font-size: 18pt; }
-    .sheet-header .sub { font-size: 11pt; margin-top: 2px; }
-
-    .student-box {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 8px 12px;
-      border: 1px solid #000;
-      padding: 8px 10px;
-      margin-bottom: 12px;
-      font-size: 11pt;
-    }
-    .line-field {
-      border-bottom: 1px dotted #000;
-      display: inline-block;
-      min-width: 100px;
-      height: 16px;
-      vertical-align: bottom;
-    }
-
-    .grid-area {
-      display: grid;
-      gap: 10px 14px;
-      align-items: start;
-    }
-    .col-box {
-      border: 1px solid #000;
-      padding: 6px 8px;
-    }
-    .col-head {
+      border: 1.5px solid #222;
+      padding: 7mm 9mm 6mm;
+      height: 136mm;
       display: flex;
-      align-items: center;
-      font-size: 10pt;
-      font-weight: 700;
-      border-bottom: 1px solid #000;
-      padding-bottom: 4px;
-      margin-bottom: 4px;
-    }
-    .q-row {
-      display: flex;
-      align-items: center;
-      padding: 3.5px 0;
-      border-bottom: 0.5px dashed #cbd5e1;
-      font-size: 10.5pt;
-    }
-    .q-row:last-child { border-bottom: 0; }
-    .q-num {
-      width: 26px;
-      font-weight: 700;
-      text-align: right;
-      margin-right: 8px;
-    }
-    .bubbles { display: flex; gap: 7px; flex: 1; justify-content: flex-start; }
-    .bubble {
-      width: 21px;
-      height: 21px;
-      border: 1.4px solid #000;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9pt;
-      font-weight: 700;
-    }
-
-    .sheet-footer {
-      margin-top: 12px;
-      font-size: 9pt;
-      color: #334155;
-      display: flex;
+      flex-direction: column;
       justify-content: space-between;
     }
 
+    /* 4 Corner Registration Markers */
+    .marker {
+      position: absolute;
+      width: 6.5mm;
+      height: 6.5mm;
+      background: #000;
+      box-shadow: inset 0 0 0 1.6mm #fff, inset 0 0 0 2.6mm #000;
+    }
+    .marker.tl { top: 2.2mm; left: 2.2mm; }
+    .marker.tr { top: 2.2mm; right: 2.2mm; }
+    .marker.bl { bottom: 2.2mm; left: 2.2mm; }
+    .marker.br { bottom: 2.2mm; right: 2.2mm; }
+
+    .sheet-header {
+      display: grid;
+      grid-template-columns: 16mm 1fr 34mm;
+      gap: 8px;
+      align-items: center;
+      padding-left: 6mm;
+      padding-right: 6mm;
+    }
+
+    .sheet-logo {
+      width: 15mm;
+      height: 15mm;
+      object-fit: contain;
+    }
+
+    .sheet-title-main {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sheet-title-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .sheet-title-note {
+      font-size: 10.5px;
+      color: #374151;
+    }
+
+    .score-box {
+      border: 1.5px solid #111;
+      border-radius: 5px;
+      text-align: center;
+      padding: 3px 6px;
+    }
+
+    .score-label { font-size: 9.5px; border-bottom: 1px solid #d1d5db; padding-bottom: 2px; }
+    .score-val { font-size: 14px; font-weight: 700; padding-top: 2px; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.7fr 0.55fr;
+      gap: 4px 10px;
+      font-size: 11px;
+      margin: 5px 0;
+      padding: 0 2mm;
+    }
+
+    .meta-line {
+      border-bottom: 1px dotted #6b7280;
+      display: inline-block;
+      min-width: 36px;
+      padding: 0 3px;
+      font-weight: 600;
+    }
+
+    .columns-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex: 1;
+      margin-top: 3px;
+    }
+
+    .q-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.6px;
+    }
+
+    .q-table th, .q-table td {
+      border: 1px solid #9ca3af;
+      text-align: center;
+      padding: 1.2px 2px;
+    }
+
+    .q-table th {
+      background: #f3f4f6;
+      font-weight: 700;
+    }
+
+    .bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid #374151;
+      font-size: 8px;
+      line-height: 1;
+    }
+
+    .sheet-footer {
+      font-size: 9.5px;
+      color: #374151;
+      text-align: center;
+      margin-top: 3px;
+    }
+
+    .cut-line {
+      border-top: 1.5px dashed #4b5563;
+      position: relative;
+      margin: 4.5mm 0;
+      text-align: center;
+      height: 0;
+    }
+
+    .cut-label {
+      position: relative;
+      top: -9px;
+      background: #fff;
+      padding: 0 8px;
+      font-size: 10.5px;
+      color: #374151;
+    }
+
     @media print {
-      @page { size: A4 portrait; margin: 0; }
       body { background: #fff; }
-      .toolbar { display: none !important; }
-      .sheet-wrap { padding: 0; }
-      .a4-page { box-shadow: none; width: 210mm; height: 297mm; }
+      .control-wrap { display: none !important; }
+      .pages { padding: 0; gap: 0; }
+      .page-a4 {
+        box-shadow: none;
+        padding: 5mm 6mm;
+        page-break-after: always;
+      }
+      .page-a4:last-child { page-break-after: auto; }
     }
   </style>
 </head>
 <body>
-  <div class="toolbar">
-    <a class="btn btn-back" href="index.html">← กลับหน้าหลัก</a>
-    <div class="field">
-      <label for="schoolInput">โรงเรียน</label>
-      <input id="schoolInput" value="โรงเรียนวัดหนองตะเฆ่" style="min-width:190px;" />
-    </div>
-    <div class="field">
-      <label for="titleInput">ชื่อชุด / วิชา</label>
-      <input id="titleInput" value="แบบทดสอบคณิตศาสตร์" style="min-width:180px;" />
-    </div>
-    <div class="field">
-      <label for="gradeInput">ชั้นเรียน</label>
-      <input id="gradeInput" value="ป.3" style="width:80px; min-width:80px;" />
-    </div>
-    <div class="field">
-      <label for="numQSelect">จำนวนข้อ</label>
-      <select id="numQSelect">
-        <option value="10">10 ข้อ</option>
-        <option value="20" selected>20 ข้อ</option>
-        <option value="30">30 ข้อ</option>
-        <option value="40">40 ข้อ</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="numChoicesSelect">ตัวเลือก</label>
-      <select id="numChoicesSelect">
-        <option value="3">3 ตัวเลือก</option>
-        <option value="4" selected>4 ตัวเลือก</option>
-        <option value="5">5 ตัวเลือก</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="scriptSelect">รูปแบบตัวอักษร</label>
-      <select id="scriptSelect">
-        <option value="th" selected>ก ข ค ง</option>
-        <option value="en">A B C D</option>
-        <option value="num">1 2 3 4</option>
-      </select>
-    </div>
-    <button type="button" class="btn btn-print" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
-  </div>
 
-  <div class="sheet-wrap">
-    <div class="a4-page">
-      <div class="omr-frame">
-        <div class="marker tl"></div>
-        <div class="marker tr"></div>
-        <div class="marker bl"></div>
-        <div class="marker br"></div>
+  <!-- ---------- CONTROL PANEL ---------- -->
+  <div class="control-wrap">
+    <div class="control-card">
+      <div class="control-top">
+        <h1 class="control-title">สั่งพิมพ์กระดาษคำตอบ (A4 แบ่งครึ่ง 2 ชุด - ขนาด A5)</h1>
+        <span id="studentCountBadge" style="font-size:13px; color:#6b7280;"></span>
+      </div>
 
-        <div class="sheet-header">
-          <h1 id="dispSchool">โรงเรียนวัดหนองตะเฆ่</h1>
-          <div class="sub">
-            กระดาษคำตอบปรนัย • <strong id="dispTitle">แบบทดสอบคณิตศาสตร์</strong> • ชั้น <strong id="dispGrade">ป.3</strong>
-          </div>
+      <div class="grid-3">
+        <div>
+          <label for="subjectSelect">วิชา</label>
+          <select id="subjectSelect"></select>
         </div>
-
-        <div class="student-box">
-          <div>ชื่อ-สกุล: <span class="line-field" style="width:72%;"></span></div>
-          <div>เลขที่: <span class="line-field" style="width:55%;"></span></div>
-          <div>วันที่: <span class="line-field" style="width:60%;"></span></div>
+        <div>
+          <label for="classSelect">ชั้นเรียน</label>
+          <select id="classSelect"></select>
         </div>
+        <div>
+          <label for="questionCountSelect">จำนวนข้อ / ตัวเลือก</label>
+          <select id="questionCountSelect">
+            <option value="10|4">10 ข้อ (4 ตัวเลือก)</option>
+            <option value="20|4">20 ข้อ (4 ตัวเลือก)</option>
+            <option value="30|4" selected>30 ข้อ (4 ตัวเลือก)</option>
+            <option value="30|5">30 ข้อ (5 ตัวเลือก)</option>
+            <option value="40|4">40 ข้อ (4 ตัวเลือก)</option>
+            <option value="50|4">50 ข้อ (4 ตัวเลือก)</option>
+          </select>
+        </div>
+      </div>
 
-        <div id="gridArea" class="grid-area"></div>
+      <div class="mode-box">
+        <button type="button" id="modeNamedBtn" class="mode-btn active">
+          <strong>พิมพ์แบบระบุชื่อนักเรียน</strong><br />
+          <span style="font-size:12px; color:#4b5563;">ดึงจากรายชื่อชั้นที่เลือก</span>
+        </button>
+        <button type="button" id="modeBlankBtn" class="mode-btn">
+          <strong>พิมพ์แบบไม่ระบุชื่อ</strong><br />
+          <span style="font-size:12px; color:#4b5563;">เว้นเส้นประให้นักเรียนเขียนเอง</span>
+        </button>
+      </div>
 
-        <div class="sheet-footer">
-          <div>คำชี้แจง: ใช้ดินสอ 2B ฝนวงกลมให้เต็มวง หากต้องการเปลี่ยนคำตอบให้ลบให้สะอาด</div>
-          <div id="dispFormCode">OMR Form • 20Q / 4C</div>
+      <div class="grid-2">
+        <div id="studentPickerWrap">
+          <label for="studentSelect">เลือกนักเรียน</label>
+          <select id="studentSelect"></select>
+        </div>
+        <div>
+          <label for="copyCountInput">จำนวนแผ่น A4 ที่จะพิมพ์</label>
+          <input id="copyCountInput" type="number" min="1" max="40" value="1" />
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="check-label">
+          <input type="checkbox" id="bottomBlankCheck" checked />
+          <span>แผ่นล่างเว้นเป็นเส้นประสำรอง (สำหรับพิมพ์ครึ่งแผ่นสำรอง)</span>
+        </label>
+
+        <div class="actions">
+          <button type="button" id="renderBtn" class="btn btn-secondary">อัปเดตตัวอย่าง</button>
+          <button type="button" id="printBtn" class="btn btn-primary">สั่งพิมพ์กระดาษคำตอบ (Print)</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- ---------- PRINTABLE PAGES ---------- -->
+  <div id="pagesContainer" class="pages"></div>
+
   <script>
-    function getLabels(count, script) {
-      if (script === 'en') return ['A', 'B', 'C', 'D', 'E'].slice(0, count);
-      if (script === 'num') return ['1', '2', '3', '4', '5'].slice(0, count);
-      return ['ก', 'ข', 'ค', 'ง', 'จ'].slice(0, count);
+    const CHOICES_MAP = {
+      3: ['ก', 'ข', 'ค'],
+      4: ['ก', 'ข', 'ค', 'ง'],
+      5: ['ก', 'ข', 'ค', 'ง', 'จ']
+    };
+
+    const CLASSES = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3'];
+    const SUBJECTS = ['คณิตศาสตร์', 'ภาษาไทย', 'ภาษาอังกฤษ', 'วิทยาศาสตร์', 'สังคมศึกษา'];
+
+    // ตัวอย่างรายชื่อสำรอง (หากเชื่อมต่อชีต students จริง ให้เขียนทับด้วยข้อมูลจาก API)
+    const SAMPLE_STUDENTS = {
+      'ป.6': [
+        { no: 1, name: 'ด.ช.ธนพนธ์ ตันตยาพิพัฒน์' },
+        { no: 2, name: 'ด.ญ.พิมพ์ชนก สุขสวัสดิ์' }
+      ],
+      'ป.3': [
+        { no: 1, name: 'ด.ช.ณัฐพล รักเรียน' }
+      ]
+    };
+
+    let mode = 'named'; // 'named' | 'blank'
+
+    const $ = id => document.getElementById(id);
+
+    function getQueryParams() {
+      const p = new URLSearchParams(window.location.search);
+      return {
+        subject: p.get('subject') || 'คณิตศาสตร์',
+        className: p.get('class') || 'ป.6',
+        q: parseInt(p.get('q') || '30', 10),
+        c: parseInt(p.get('c') || '4', 10)
+      };
     }
 
-    function renderSheet() {
-      const school = document.getElementById('schoolInput').value.trim() || 'โรงเรียนวัดหนองตะเฆ่';
-      const title = document.getElementById('titleInput').value.trim() || 'แบบทดสอบ';
-      const grade = document.getElementById('gradeInput').value.trim() || '-';
-      const numQ = Number(document.getElementById('numQSelect').value);
-      const numC = Number(document.getElementById('numChoicesSelect').value);
-      const script = document.getElementById('scriptSelect').value;
-      const labels = getLabels(numC, script);
+    function populateSelectors() {
+      const qp = getQueryParams();
 
-      document.getElementById('dispSchool').textContent = school;
-      document.getElementById('dispTitle').textContent = title;
-      document.getElementById('dispGrade').textContent = grade;
-      document.getElementById('dispFormCode').textContent = `OMR Form • ${numQ}Q / ${numC}C`;
+      $('subjectSelect').innerHTML = SUBJECTS.map(s =>
+        `<option value="${s}" ${s === qp.subject ? 'selected' : ''}>${s}</option>`
+      ).join('');
 
-      const cols = numQ <= 10 ? 1 : 2;
-      const perCol = Math.ceil(numQ / cols);
-      const gridArea = document.getElementById('gridArea');
-      gridArea.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      $('classSelect').innerHTML = CLASSES.map(cls =>
+        `<option value="${cls}" ${cls === qp.className ? 'selected' : ''}>${cls}</option>`
+      ).join('');
 
-      let html = '';
-      for (let c = 0; c < cols; c++) {
-        const start = c * perCol + 1;
-        const end = Math.min(numQ, (c + 1) * perCol);
-        if (start > end) continue;
+      const qOptionVal = `${qp.q}|${qp.c}`;
+      const opt = Array.from($('questionCountSelect').options).find(o => o.value === qOptionVal);
+      if (opt) opt.selected = true;
 
-        html += `<div class="col-box">`;
-        html += `<div class="col-head"><span class="q-num">ข้อ</span><div class="bubbles">${labels.map(l => `<span style="width:21px;text-align:center;">${l}</span>`).join('')}</div></div>`;
-        for (let q = start; q <= end; q++) {
-          html += `
-            <div class="q-row">
-              <span class="q-num">${q}.</span>
-              <div class="bubbles">
-                ${labels.map(l => `<span class="bubble">${l}</span>`).join('')}
-              </div>
-            </div>
-          `;
-        }
-        html += `</div>`;
+      populateStudents();
+    }
+
+    function populateStudents() {
+      const cls = $('classSelect').value;
+      const list = SAMPLE_STUDENTS[cls] || [];
+      $('studentCountBadge').textContent = `ชั้น ${cls} • รายชื่อ ${list.length} คน`;
+
+      const sel = $('studentSelect');
+      if (!list.length) {
+        sel.innerHTML = '<option value="">-- ไม่มีรายชื่อในชั้นนี้ (ใช้โหมดเส้นประ) --</option>';
+        return;
       }
-      gridArea.innerHTML = html;
+      sel.innerHTML = list.map(s =>
+        `<option value="${s.no}" data-name="${s.name}">เลขที่ ${s.no} - ${s.name}</option>`
+      ).join('');
     }
 
-    ['schoolInput', 'titleInput', 'gradeInput', 'numQSelect', 'numChoicesSelect', 'scriptSelect']
-      .forEach(id => document.getElementById(id).addEventListener('input', renderSheet));
+    function buildHalfSheet(meta, qCount, choiceCount) {
+      const choices = CHOICES_MAP[choiceCount] || CHOICES_MAP[4];
+      const perCol = Math.ceil(qCount / 3);
 
-    renderSheet();
+      let colsHtml = '';
+      for (let col = 0; col < 3; col++) {
+        const start = col * perCol + 1;
+        const end = Math.min((col + 1) * perCol, qCount);
+        let rows = '';
+        for (let q = start; q <= end; q++) {
+          const bubbles = choices.map(ch => `<td><span class="bubble">${ch}</span></td>`).join('');
+          rows += `<tr><td style="font-weight:600; width:28px;">${q}.</td>${bubbles}</tr>`;
+        }
+        const headers = choices.map(ch => `<th>${ch}</th>`).join('');
+        colsHtml += `
+          <table class="q-table">
+            <thead><tr><th>ข้อ</th>${headers}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      const nameText = meta.blank ? '____________________________' : meta.name;
+      const classText = meta.blank ? '________' : meta.className;
+      const noText = meta.blank ? '_____' : meta.no;
+      const subjectText = meta.blank ? '________________' : meta.subject;
+
+      return `
+        <div class="sheet-half">
+          <span class="marker tl"></span>
+          <span class="marker tr"></span>
+          <span class="marker bl"></span>
+          <span class="marker br"></span>
+
+          <div class="sheet-header">
+            <img src="assets/logo-nongtakhe.png" alt="โลโก้โรงเรียนวัดหนองตะเฆ่" class="sheet-logo" onerror="this.style.visibility='hidden'" />
+            <div>
+              <div class="sheet-title-main">กระดาษคำตอบ (ANSWER SHEET)</div>
+              <div class="sheet-title-sub">โรงเรียนวัดหนองตะเฆ่</div>
+              <div class="sheet-title-note">แบบทดสอบปรนัย ${qCount} ข้อ (${choiceCount} ตัวเลือก / ${choices.join(' ')})</div>
+            </div>
+            <div class="score-box">
+              <div class="score-label">คะแนนที่ได้ / Score</div>
+              <div class="score-val">___ / ${qCount}</div>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div>ชื่อ - สกุล: <span class="meta-line">${nameText}</span></div>
+            <div>ชั้น: <span class="meta-line">${classText}</span></div>
+            <div>เลขที่: <span class="meta-line">${noText}</span></div>
+            <div>วิชา: <span class="meta-line">${subjectText}</span></div>
+            <div style="grid-column: span 2;">วันที่: <span class="meta-line">____ / ____ / ______</span></div>
+          </div>
+
+          <div class="columns-3">${colsHtml}</div>
+
+          <div class="sheet-footer">
+            คำชี้แจง: ใช้ดินสอ 2B ฝนให้เต็มวงกลม ห้ามพับหรือขีดเขียนนอกกรอบ 4 มุม เพื่อการสแกนตรวจข้อสอบ
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPages() {
+      const subject = $('subjectSelect').value;
+      const className = $('classSelect').value;
+      const [qStr, cStr] = $('questionCountSelect').value.split('|');
+      const qCount = parseInt(qStr, 10);
+      const choiceCount = parseInt(cStr, 10);
+      const copies = Math.max(1, Math.min(40, parseInt($('copyCountInput').value || '1', 10)));
+      const bottomBlank = $('bottomBlankCheck').checked;
+
+      const selectedOpt = $('studentSelect').selectedOptions[0];
+      const studentName = selectedOpt ? (selectedOpt.dataset.name || '') : '';
+      const studentNo = selectedOpt ? selectedOpt.value : '';
+
+      const isBlankMode = mode === 'blank' || !studentName;
+
+      const topMeta = {
+        blank: isBlankMode,
+        name: studentName,
+        className,
+        no: studentNo,
+        subject
+      };
+
+      const bottomMeta = {
+        blank: isBlankMode || bottomBlank,
+        name: studentName,
+        className,
+        no: studentNo,
+        subject
+      };
+
+      const container = $('pagesContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < copies; i++) {
+        const page = document.createElement('div');
+        page.className = 'page-a4';
+        page.innerHTML =
+          buildHalfSheet(topMeta, qCount, choiceCount) +
+          `<div class="cut-line"><span class="cut-label">✂ ตัดแบ่งครึ่งกระดาษตามเส้นประ (ขนาด A5 × 2 ชุด)</span></div>` +
+          buildHalfSheet(bottomMeta, qCount, choiceCount);
+        container.appendChild(page);
+      }
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      $('modeNamedBtn').classList.toggle('active', mode === 'named');
+      $('modeBlankBtn').classList.toggle('active', mode === 'blank');
+      $('studentPickerWrap').style.opacity = mode === 'blank' ? '0.45' : '1';
+      $('studentSelect').disabled = mode === 'blank';
+      renderPages();
+    }
+
+    $('classSelect').addEventListener('change', () => {
+      populateStudents();
+      renderPages();
+    });
+    $('subjectSelect').addEventListener('change', renderPages);
+    $('questionCountSelect').addEventListener('change', renderPages);
+    $('studentSelect').addEventListener('change', renderPages);
+    $('copyCountInput').addEventListener('change', renderPages);
+    $('bottomBlankCheck').addEventListener('change', renderPages);
+    $('renderBtn').addEventListener('click', renderPages);
+    $('modeNamedBtn').addEventListener('click', () => setMode('named'));
+    $('modeBlankBtn').addEventListener('click', () => setMode('blank'));
+    $('printBtn').addEventListener('click', () => window.print());
+
+    populateSelectors();
+    renderPages();
   </script>
 </body>
 </html>
