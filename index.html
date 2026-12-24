@@ -97,7 +97,7 @@
         <input id="username" name="username" autocomplete="username" placeholder="เช่น P3 หรือ kru_bee" required />
 
         <label for="password">รหัสผ่าน (Password)</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่านอย่างน้อย 4 ตัว" required />
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน (เช่น P3)" required />
 
         <div class="row">
           <button type="submit" class="btn-primary" id="loginBtn">เข้าสู่ระบบ</button>
@@ -261,7 +261,7 @@
       e.preventDefault();
       const username = document.getElementById('username').value.trim().toLowerCase();
       const password = document.getElementById('password').value;
-      if (password.length < 4) return showMsg(authMsg, 'กรอกรหัสผ่านอย่างน้อย 4 ตัว', false);
+      if (!password) return showMsg(authMsg, 'กรอกรหัสผ่านอย่างน้อย 4 ตัว', false);
       try {
         const res = await apiPost({ action: 'login', username, password });
         if (!res.ok) return showMsg(authMsg, res.message || 'เข้าสู่ระบบไม่สำเร็จ', false);
