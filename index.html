@@ -24,7 +24,7 @@
     .header-title { font-size: 20px; font-weight: 800; }
     .icon-btn { background: transparent; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .icon-btn:hover { background: rgba(255,255,255,.14); }
-    .wrap { max-width: 820px; margin: 0 auto; padding: 14px; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
     .auth-card { max-width: 440px; margin: 32px auto; }
     .quiz-name-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 16px; font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -53,7 +53,7 @@
     .bubble.active { background: var(--bubble-active); border-color: var(--bubble-active); color: #fff; }
     .pt-tag { font-size: 14px; color: var(--muted); min-width: 72px; text-align: right; }
     .cam-box { background: #111827; border-radius: 10px; overflow: hidden; min-height: 220px; display: flex; align-items: center; justify-content: center; }
-    video, canvas { width: 100%; max-height: 320px; object-fit: contain; }
+    video, canvas { width: 100%; max-height: 340px; object-fit: contain; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; }
     .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 10px; display: none; }
@@ -147,8 +147,8 @@
           <button type="button" class="action-btn" id="goScanBtn">📷 สแกนข้อสอบ</button>
           <button type="button" class="action-btn" id="goResultsBtn">📄 ดูข้อสอบ / ผลสอบ</button>
           <a href="answer_sheet.html" class="action-btn outline">🖨️ พิมพ์กระดาษคำตอบ (A4)</a>
+          <button type="button" class="action-btn" id="goStudentsBtn">👥 รายชื่อนักเรียน (ชีต students)</button>
           <button type="button" class="action-btn" id="goStatsBtn">📊 การวิเคราะห์รายการ</button>
-          <button type="button" class="action-btn" id="goTagBtn">🏷️ รายงานแท็ก</button>
         </div>
       </div>
       <div id="menuStatsPane" class="card hidden">
@@ -184,12 +184,22 @@
       <div class="card">
         <h3>สแกนตรวจข้อสอบ</h3>
         <div class="row" style="margin-bottom:10px;">
-          <div style="flex:1; min-width:200px;"><label>ชื่อ/เลขที่นักเรียน</label><input id="scanStudentInput" placeholder="เช่น ด.ช.ทดสอบ เลขที่ 1" /></div>
-          <div style="width:160px;"><label>กล้อง</label><select id="cameraSelect"><option value="environment">กล้องหลัง</option><option value="user">กล้องหน้า</option></select></div>
+          <div style="flex:1; min-width:210px;">
+            <label>เลือกนักเรียนจากชีต students</label>
+            <select id="studentSelect"></select>
+          </div>
+          <div style="flex:1; min-width:210px;">
+            <label>หรือพิมพ์ชื่อ/เลขที่นักเรียน</label>
+            <input id="scanStudentInput" placeholder="เช่น ด.ช.ทดสอบ เลขที่ 1" />
+          </div>
+          <div style="width:150px;">
+            <label>กล้อง</label>
+            <select id="cameraSelect"><option value="environment">กล้องหลัง</option><option value="user">กล้องหน้า</option></select>
+          </div>
         </div>
         <div class="row" style="margin-bottom:10px;">
           <button type="button" class="action-btn" id="startCamBtn" style="width:auto;">เปิดกล้อง</button>
-          <button type="button" class="action-btn outline" id="captureBtn" style="width:auto;">จับภาพ</button>
+          <button type="button" class="action-btn outline" id="captureBtn" style="width:auto;">จับภาพ &amp; อ่านจุดฝน</button>
           <button type="button" class="action-btn outline" id="stopCamBtn" style="width:auto;">ปิดกล้อง</button>
           <input type="file" id="uploadSheetInput" accept="image/*" style="width:auto;" />
         </div>
@@ -203,6 +213,25 @@
         </div>
         <div id="scanBubblesList"></div>
         <button type="button" class="action-btn" id="saveScannedResultBtn" style="margin-top:14px;">ตรวจและบันทึกลงชีต results</button>
+      </div>
+    </div>
+
+    <div id="studentsScreen" class="wrap hidden">
+      <div class="card">
+        <h3>เพิ่มรายชื่อนักเรียนลงชีต students</h3>
+        <div class="row">
+          <div style="width:110px;"><label>เลขที่</label><input id="stuNoInput" placeholder="1" /></div>
+          <div style="flex:1; min-width:220px;"><label>ชื่อ-สกุล</label><input id="stuNameInput" placeholder="ด.ช.สมชาย ใจดี" /></div>
+          <div id="stuSharedWrap" class="hidden" style="align-self:flex-end; padding-bottom:6px;">
+            <label style="display:inline-flex; gap:6px; align-items:center; margin:0;"><input type="checkbox" id="stuSharedCheck" style="width:auto;" /> ใช้ร่วมทั้งโรงเรียน</label>
+          </div>
+          <button type="button" class="action-btn" id="saveStudentBtn" style="width:auto; align-self:flex-end;">+ บันทึกนักเรียน</button>
+        </div>
+        <h3 style="margin-top:16px;">รายชื่อชั้น <span id="stuGradeLabel">-</span> (<span id="studentsCount">0</span>)</h3>
+        <table>
+          <thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>เจ้าของ</th></tr></thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -233,6 +262,7 @@
       role: 'teacher',
       teachers: [],
       targetTeacher: '__all__',
+      students: [],
       grades: ['ป.1','ป.2','ป.3','ป.4','ป.5','ป.6','ม.3'],
       activeGrade: 'ป.3',
       subjects: [],
@@ -258,11 +288,12 @@
     }
 
     function showScreen(id, title) {
-      ['menuScreen','keyScreen','scanScreen','resultsScreen'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+      ['menuScreen','keyScreen','scanScreen','studentsScreen','resultsScreen'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
       if (screenStack[screenStack.length - 1] !== id) screenStack.push(id);
       document.getElementById('headerTitle').textContent = title;
       if (id === 'keyScreen') renderKeyBubbles();
-      if (id === 'scanScreen') renderScanBubbles();
+      if (id === 'scanScreen') { renderStudentSelect(); renderScanBubbles(); }
+      if (id === 'studentsScreen') renderStudents();
       if (id === 'resultsScreen') renderResults();
     }
 
@@ -297,6 +328,7 @@
       }
       state.role = data.role || session.role || 'teacher';
       state.teachers = data.teachers || [];
+      state.students = data.students || [];
       state.subjects = data.subjects || [];
       if (!state.subjects.includes(state.activeSubject)) state.activeSubject = state.subjects[0] || '';
       state.keys = data.keys || [];
@@ -312,6 +344,7 @@
     function renderAll() {
       const isAdmin = state.role === 'admin';
       document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
+      document.getElementById('stuSharedWrap').classList.toggle('hidden', !isAdmin);
       const tSel = document.getElementById('adminTeacherFilter');
       tSel.classList.toggle('hidden', !isAdmin);
       if (isAdmin) {
@@ -344,8 +377,10 @@
 
       const avg = state.results.length ? (state.results.reduce((s, r) => s + Number(r.score || 0), 0) / state.results.length).toFixed(2) : '0.00';
       document.getElementById('statsSummaryText').textContent = `จำนวนผลสอบ ${state.results.length} รายการ • คะแนนเฉลี่ย ${avg}`;
+      renderStudentSelect();
       renderKeyBubbles();
       renderScanBubbles();
+      renderStudents();
       renderResults();
     }
 
@@ -358,6 +393,25 @@
       document.getElementById('subjectChips').innerHTML = state.subjects.length
         ? state.subjects.map(s => `<span class="chip ${s === state.activeSubject ? 'active' : ''}" data-subject="${escapeHtml(s)}">${escapeHtml(s)} <span data-del-subject="${escapeHtml(s)}">×</span></span>`).join('')
         : '<span class="meta-label">ยังไม่มีรายวิชา</span>';
+    }
+
+    function renderStudentSelect() {
+      const sel = document.getElementById('studentSelect');
+      const list = state.students.filter(s => !state.activeGrade || s.grade === state.activeGrade);
+      sel.innerHTML = '<option value="">-- เลือกจากรายชื่อนักเรียน --</option>' +
+        list.map(s => {
+          const label = `${s.studentNo ? 'เลขที่ ' + s.studentNo + ' ' : ''}${s.studentName}`;
+          return `<option value="${escapeHtml(label)}">${escapeHtml(label)} (${escapeHtml(s.grade)})</option>`;
+        }).join('');
+    }
+
+    function renderStudents() {
+      const list = state.students.filter(s => !state.activeGrade || s.grade === state.activeGrade);
+      document.getElementById('stuGradeLabel').textContent = state.activeGrade || '-';
+      document.getElementById('studentsCount').textContent = String(list.length);
+      document.getElementById('studentsBody').innerHTML = list.length
+        ? list.map(s => `<tr><td>${escapeHtml(s.studentNo || '-')}</td><td>${escapeHtml(s.studentName)}</td><td>${escapeHtml(s.ownerUsername)}</td></tr>`).join('')
+        : '<tr><td colspan="3">ยังไม่มีรายชื่อนักเรียนในชั้นนี้</td></tr>';
     }
 
     function renderKeyBubbles() {
@@ -415,6 +469,59 @@
         : '<tr><td colspan="7">ยังไม่มีผลสอบ</td></tr>';
     }
 
+    function detectMarkersAndReadOMR(canvas, numQ, numC, letters) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return null;
+      const img = ctx.getImageData(0, 0, w, h).data;
+      function findCorner(x0, x1, y0, y1) {
+        let sx = 0, sy = 0, n = 0;
+        for (let y = y0; y < y1; y += 4) {
+          for (let x = x0; x < x1; x += 4) {
+            const i = (y * w + x) * 4;
+            const lum = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+            if (lum < 65) { sx += x; sy += y; n++; }
+          }
+        }
+        return n > 15 ? { x: sx / n, y: sy / n } : null;
+      }
+      const tl = findCorner(0, w * 0.35, 0, h * 0.35);
+      const tr = findCorner(w * 0.65, w, 0, h * 0.35);
+      const bl = findCorner(0, w * 0.35, h * 0.65, h);
+      const br = findCorner(w * 0.65, w, h * 0.65, h);
+      if (!tl || !tr || !bl || !br) return null;
+
+      const cols = numQ <= 10 ? 1 : 2;
+      const perCol = Math.ceil(numQ / cols);
+      const picked = Array(numQ).fill('');
+      for (let q = 1; q <= numQ; q++) {
+        const colIdx = Math.floor((q - 1) / perCol);
+        const rowIdx = (q - 1) % perCol;
+        const topY = ((tl.y + tr.y) * 0.5) + ((bl.y + br.y) - (tl.y + tr.y)) * 0.5 * (0.28 + (rowIdx / Math.max(1, perCol)) * 0.62);
+        const colLeft = tl.x + (tr.x - tl.x) * (colIdx === 0 ? 0.18 : 0.62);
+        const colRight = tl.x + (tr.x - tl.x) * (colIdx === 0 ? 0.46 : 0.90);
+        let bestIdx = -1, bestDark = 999;
+        for (let c = 0; c < numC; c++) {
+          const cx = Math.round(colLeft + ((colRight - colLeft) * (c + 0.5)) / numC);
+          const cy = Math.round(topY);
+          let sum = 0, cnt = 0;
+          for (let dy = -5; dy <= 5; dy += 2) {
+            for (let dx = -5; dx <= 5; dx += 2) {
+              const x = Math.min(w - 1, Math.max(0, cx + dx));
+              const y = Math.min(h - 1, Math.max(0, cy + dy));
+              const i = (y * w + x) * 4;
+              sum += 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+              cnt++;
+            }
+          }
+          const avg = sum / Math.max(1, cnt);
+          if (avg < bestDark) { bestDark = avg; bestIdx = c; }
+        }
+        if (bestIdx >= 0 && bestDark < 165) picked[q - 1] = letters[bestIdx];
+      }
+      return picked;
+    }
+
     // Events
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -434,9 +541,9 @@
     document.getElementById('backBtn').addEventListener('click', () => { if (screenStack.length > 1) screenStack.pop(); showScreen(screenStack[screenStack.length - 1] || 'menuScreen', 'เมนูควิซ'); });
     document.getElementById('goEditKeyBtn').addEventListener('click', () => showScreen('keyScreen', 'QUIZ KEY'));
     document.getElementById('goScanBtn').addEventListener('click', () => showScreen('scanScreen', 'สแกนข้อสอบ'));
+    document.getElementById('goStudentsBtn').addEventListener('click', () => showScreen('studentsScreen', 'รายชื่อนักเรียน'));
     document.getElementById('goResultsBtn').addEventListener('click', () => showScreen('resultsScreen', 'ผลสอบ'));
     document.getElementById('goStatsBtn').addEventListener('click', () => document.querySelector('[data-menu-tab="stats"]').click());
-    document.getElementById('goTagBtn').addEventListener('click', () => showScreen('keyScreen', 'QUIZ KEY'));
     document.querySelectorAll('[data-menu-tab]').forEach(b => b.addEventListener('click', () => {
       document.querySelectorAll('[data-menu-tab]').forEach(x => x.classList.toggle('active', x === b));
       document.getElementById('menuDetailPane').classList.toggle('hidden', b.dataset.menuTab !== 'detail');
@@ -474,6 +581,17 @@
       const chip = e.target.closest('[data-subject]');
       if (chip) { state.activeSubject = chip.dataset.subject; renderAll(); }
     });
+    document.getElementById('saveStudentBtn').addEventListener('click', async () => {
+      const studentNo = document.getElementById('stuNoInput').value.trim();
+      const studentName = document.getElementById('stuNameInput').value.trim();
+      const shared = document.getElementById('stuSharedCheck').checked;
+      const res = await apiPost({ action: 'saveStudent', username: session.username, token: session.token, student: { grade: state.activeGrade, studentNo, studentName, shared } });
+      if (res.ok) { document.getElementById('stuNoInput').value = ''; document.getElementById('stuNameInput').value = ''; showMsg(appMsg, 'บันทึกรายชื่อนักเรียนแล้ว', true); loadWorkspace(); }
+      else showMsg(appMsg, res.message || 'บันทึกรายชื่อไม่สำเร็จ', false);
+    });
+    document.getElementById('studentSelect').addEventListener('change', (e) => {
+      if (e.target.value) document.getElementById('scanStudentInput').value = e.target.value;
+    });
     document.getElementById('keyBubblesList').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-key-q]'); if (!btn) return;
       const q = Number(btn.dataset.keyQ), ch = btn.dataset.keyCh;
@@ -494,6 +612,7 @@
       const numChoices = Number(document.getElementById('keyChoicesInput').value || 5);
       const res = await apiPost({ action: 'saveKey', username: session.username, token: session.token, keyData: { keyId, title, grade: state.activeGrade, subject: state.activeSubject, numQuestions, numChoices, scriptType: 'en', answers: state.draftMain.slice(0, numQuestions) } });
       if (res.ok) { showMsg(appMsg, 'บันทึกคีย์เรียบร้อย', true); loadWorkspace(); }
+      else showMsg(appMsg, res.message || 'บันทึกคีย์ไม่สำเร็จ', false);
     });
     async function startCamera() {
       stopCamera();
@@ -504,15 +623,24 @@
     document.getElementById('startCamBtn').addEventListener('click', () => startCamera().catch(err => showMsg(appMsg, 'เปิดกล้องไม่ได้: ' + err.message, false)));
     document.getElementById('stopCamBtn').addEventListener('click', stopCamera);
     document.getElementById('scanKeyCamBtn').addEventListener('click', () => { showScreen('scanScreen', 'สแกนข้อสอบ'); startCamera().catch(() => {}); });
+    function runCanvasOMR(canvas) {
+      const k = getCurrentKey();
+      const n = k ? Number(k.numQuestions || (k.answers || []).length || 20) : 20;
+      const c = k ? Number(k.numChoices || 5) : 5;
+      const detected = detectMarkersAndReadOMR(canvas, n, c, CHOICE_LETTERS.slice(0, c));
+      if (detected) { state.scanAnswers = detected; renderScanBubbles(); showMsg(appMsg, 'อ่านจุดฝนเบื้องต้นแล้ว — ตรวจทานก่อนบันทึก', true); }
+      else { renderScanBubbles(); showMsg(appMsg, 'จับกรอบ 4 มุมไม่ชัด — แตะเลือกคำตอบด้านล่างได้เลย', false); }
+    }
     document.getElementById('captureBtn').addEventListener('click', () => {
       const v = document.getElementById('videoEl'), c = document.getElementById('canvasEl');
       if (!v.srcObject) return showMsg(appMsg, 'เปิดกล้องหรืออัปโหลดรูปก่อน', false);
       c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
       v.classList.add('hidden'); c.classList.remove('hidden');
+      runCanvasOMR(c);
     });
     document.getElementById('uploadSheetInput').addEventListener('change', (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      const img = new Image(); img.onload = () => { const c = document.getElementById('canvasEl'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); document.getElementById('videoEl').classList.add('hidden'); c.classList.remove('hidden'); };
+      const img = new Image(); img.onload = () => { const c = document.getElementById('canvasEl'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); document.getElementById('videoEl').classList.add('hidden'); c.classList.remove('hidden'); runCanvasOMR(c); };
       img.src = URL.createObjectURL(f);
     });
     document.getElementById('scanBubblesList').addEventListener('click', (e) => {
@@ -523,11 +651,11 @@
     });
     document.getElementById('saveScannedResultBtn').addEventListener('click', async () => {
       const k = getCurrentKey(), studentName = document.getElementById('scanStudentInput').value.trim();
-      if (!k || !studentName) return showMsg(appMsg, 'เลือกคีย์และกรอกชื่อนักเรียนก่อน', false);
+      if (!k || !studentName) return showMsg(appMsg, 'เลือกคีย์และเลือก/กรอกชื่อนักเรียนก่อน', false);
       const ansKey = k.answers || [], total = ansKey.length || Number(k.numQuestions || 20);
       let score = 0; for (let i = 0; i < total; i++) if (ansKey[i] && state.scanAnswers[i] === ansKey[i]) score++;
       const res = await apiPost({ action: 'saveResult', username: session.username, token: session.token, resultData: { resultId: 'res_' + Date.now(), keyId: k.keyId, title: k.title, grade: state.activeGrade || k.grade, subject: state.activeSubject || k.subject, studentName, score, total, answers: state.scanAnswers, scannedAt: new Date().toISOString() } });
-      if (res.ok) { document.getElementById('scanStudentInput').value = ''; state.scanAnswers = Array(total).fill(''); renderScanBubbles(); showMsg(appMsg, `บันทึกผลสอบ ${score}/${total} เรียบร้อย`, true); loadWorkspace(); }
+      if (res.ok) { document.getElementById('scanStudentInput').value = ''; document.getElementById('studentSelect').value = ''; state.scanAnswers = Array(total).fill(''); renderScanBubbles(); showMsg(appMsg, `บันทึกผลสอบ ${score}/${total} เรียบร้อย`, true); loadWorkspace(); }
     });
     document.getElementById('resultsBody').addEventListener('click', async (e) => {
       const id = e.target.dataset.delRes; if (!id) return;
