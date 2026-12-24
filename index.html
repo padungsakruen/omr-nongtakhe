@@ -210,7 +210,6 @@
   </style>
 </head>
 <body>
-  <!-- หน้าล็อกอิน -->
   <section id="loginView" class="login-card">
     <div class="logo-wrap">
       <img
@@ -251,7 +250,6 @@
     </form>
   </section>
 
-  <!-- หน้าหลักหลังล็อกอินสำเร็จ -->
   <section id="dashView" class="dash-card">
     <div class="dash-top">
       <div>
@@ -274,8 +272,7 @@
   </section>
 
   <script>
-    // วางลิงก์ Web App (/exec) ของ version 10 ที่นี่เท่านั้น
-    const GAS_API_URL = 'https://script.google.com/macros/s/REPLACE_WITH_YOUR_EXEC_URL/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxZytW8wd6Vv7FhFdt86802Z36rf0LXZNWY6ZPRdyLJHcT-k-07e1w6feI5tI3dZvax/exec';
     const SESSION_KEY = 'omr_ntk_active_user';
 
     const $ = id => document.getElementById(id);
@@ -312,11 +309,10 @@
     }
 
     async function postToGas(payload) {
-      if (!GAS_API_URL || GAS_API_URL.includes('REPLACE_WITH_YOUR_EXEC_URL') || !GAS_API_URL.endsWith('/exec')) {
-        throw new Error('ยังไม่ได้ตั้งค่า GAS_API_URL เป็นลิงก์ /exec ที่ถูกต้องใน index.html');
+      if (!GAS_API_URL || !GAS_API_URL.startsWith('https://script.google.com/macros/s/') || !GAS_API_URL.endsWith('/exec')) {
+        throw new Error('ลิงก์ GAS_API_URL ไม่ถูกต้อง');
       }
 
-      // ใช้ text/plain เพื่อเลี่ยง preflight CORS ของ Google Apps Script Web App
       const res = await fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -380,7 +376,6 @@
         $('password').value = '';
         renderDashboard(cleanUser);
       } catch (err) {
-        // ห้าม fallback เป็น P3 เด็ดขาด ให้แสดงสาเหตุจริงเสมอ
         showAlert('error', 'เข้าสู่ระบบไม่สำเร็จ: ' + (err && err.message ? err.message : 'เครือข่ายขัดข้อง'));
       } finally {
         setLoading(false);
@@ -395,10 +390,8 @@
       renderLogin();
     });
 
-    // ล้าง key เก่าที่อาจเคยจำค่าค้างไว้
     localStorage.removeItem('omr_ntk_session');
 
-    // กู้คืนเฉพาะเซสชันปัจจุบัน (หากผู้ใช้ติ๊กไว้)
     try {
       const saved = sessionStorage.getItem(SESSION_KEY);
       if (saved) {
