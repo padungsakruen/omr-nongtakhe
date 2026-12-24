@@ -1,0 +1,309 @@
+https://script.google.com/macros/s/AKfycbxZytW8wd6Vv7FhFdt86802Z36rf0LXZNWY6ZPRdyLJHcT-k-07e1w6feI5tI3dZvax/exec<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พิมพ์กระดาษคำตอบ OMR (A4) - โรงเรียนวัดหนองตะเฆ่</title>
+  <style>
+    :root {
+      --green: #256827;
+      --green-dark: #1b4f1d;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    /* แถบควบคุม (ซ่อนตอนสั่งพิมพ์) */
+    .toolbar {
+      background: var(--green);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; opacity: .95; }
+    .field input, .field select {
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 14px;
+      min-width: 120px;
+    }
+    .btn {
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-print { background: #fff; color: var(--green-dark); }
+    .btn-back { background: rgba(255,255,255,.18); color: #fff; text-decoration: none; }
+
+    /* กระดาษ A4 */
+    .sheet-wrap {
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      padding: 12mm;
+      box-shadow: 0 8px 28px rgba(0,0,0,.15);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .omr-frame {
+      position: relative;
+      border: 1.5px solid #000;
+      padding: 14mm 12mm 12mm;
+      flex: 1;
+    }
+
+    /* จุดอ้างอิงสี่เหลี่ยมดำ 4 มุม (Corner Markers) */
+    .marker {
+      position: absolute;
+      width: 10mm;
+      height: 10mm;
+      background: #000;
+    }
+    .marker.tl { top: 2.5mm; left: 2.5mm; }
+    .marker.tr { top: 2.5mm; right: 2.5mm; }
+    .marker.bl { bottom: 2.5mm; left: 2.5mm; }
+    .marker.br { bottom: 2.5mm; right: 2.5mm; }
+
+    .sheet-header {
+      text-align: center;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .sheet-header h1 { margin: 0; font-size: 18pt; }
+    .sheet-header .sub { font-size: 11pt; margin-top: 2px; }
+
+    .student-box {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px 12px;
+      border: 1px solid #000;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      font-size: 11pt;
+    }
+    .line-field {
+      border-bottom: 1px dotted #000;
+      display: inline-block;
+      min-width: 100px;
+      height: 16px;
+      vertical-align: bottom;
+    }
+
+    .grid-area {
+      display: grid;
+      gap: 10px 14px;
+      align-items: start;
+    }
+    .col-box {
+      border: 1px solid #000;
+      padding: 6px 8px;
+    }
+    .col-head {
+      display: flex;
+      align-items: center;
+      font-size: 10pt;
+      font-weight: 700;
+      border-bottom: 1px solid #000;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+    }
+    .q-row {
+      display: flex;
+      align-items: center;
+      padding: 3.5px 0;
+      border-bottom: 0.5px dashed #cbd5e1;
+      font-size: 10.5pt;
+    }
+    .q-row:last-child { border-bottom: 0; }
+    .q-num {
+      width: 26px;
+      font-weight: 700;
+      text-align: right;
+      margin-right: 8px;
+    }
+    .bubbles { display: flex; gap: 7px; flex: 1; justify-content: flex-start; }
+    .bubble {
+      width: 21px;
+      height: 21px;
+      border: 1.4px solid #000;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9pt;
+      font-weight: 700;
+    }
+
+    .sheet-footer {
+      margin-top: 12px;
+      font-size: 9pt;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .sheet-wrap { padding: 0; }
+      .a4-page { box-shadow: none; width: 210mm; height: 297mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a class="btn btn-back" href="index.html">← กลับหน้าหลัก</a>
+    <div class="field">
+      <label for="schoolInput">โรงเรียน</label>
+      <input id="schoolInput" value="โรงเรียนวัดหนองตะเฆ่" style="min-width:190px;" />
+    </div>
+    <div class="field">
+      <label for="titleInput">ชื่อชุด / วิชา</label>
+      <input id="titleInput" value="แบบทดสอบคณิตศาสตร์" style="min-width:180px;" />
+    </div>
+    <div class="field">
+      <label for="gradeInput">ชั้นเรียน</label>
+      <input id="gradeInput" value="ป.3" style="width:80px; min-width:80px;" />
+    </div>
+    <div class="field">
+      <label for="numQSelect">จำนวนข้อ</label>
+      <select id="numQSelect">
+        <option value="10">10 ข้อ</option>
+        <option value="20" selected>20 ข้อ</option>
+        <option value="30">30 ข้อ</option>
+        <option value="40">40 ข้อ</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="numChoicesSelect">ตัวเลือก</label>
+      <select id="numChoicesSelect">
+        <option value="3">3 ตัวเลือก</option>
+        <option value="4" selected>4 ตัวเลือก</option>
+        <option value="5">5 ตัวเลือก</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="scriptSelect">รูปแบบตัวอักษร</label>
+      <select id="scriptSelect">
+        <option value="th" selected>ก ข ค ง</option>
+        <option value="en">A B C D</option>
+        <option value="num">1 2 3 4</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-print" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
+  </div>
+
+  <div class="sheet-wrap">
+    <div class="a4-page">
+      <div class="omr-frame">
+        <div class="marker tl"></div>
+        <div class="marker tr"></div>
+        <div class="marker bl"></div>
+        <div class="marker br"></div>
+
+        <div class="sheet-header">
+          <h1 id="dispSchool">โรงเรียนวัดหนองตะเฆ่</h1>
+          <div class="sub">
+            กระดาษคำตอบปรนัย • <strong id="dispTitle">แบบทดสอบคณิตศาสตร์</strong> • ชั้น <strong id="dispGrade">ป.3</strong>
+          </div>
+        </div>
+
+        <div class="student-box">
+          <div>ชื่อ-สกุล: <span class="line-field" style="width:72%;"></span></div>
+          <div>เลขที่: <span class="line-field" style="width:55%;"></span></div>
+          <div>วันที่: <span class="line-field" style="width:60%;"></span></div>
+        </div>
+
+        <div id="gridArea" class="grid-area"></div>
+
+        <div class="sheet-footer">
+          <div>คำชี้แจง: ใช้ดินสอ 2B ฝนวงกลมให้เต็มวง หากต้องการเปลี่ยนคำตอบให้ลบให้สะอาด</div>
+          <div id="dispFormCode">OMR Form • 20Q / 4C</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getLabels(count, script) {
+      if (script === 'en') return ['A', 'B', 'C', 'D', 'E'].slice(0, count);
+      if (script === 'num') return ['1', '2', '3', '4', '5'].slice(0, count);
+      return ['ก', 'ข', 'ค', 'ง', 'จ'].slice(0, count);
+    }
+
+    function renderSheet() {
+      const school = document.getElementById('schoolInput').value.trim() || 'โรงเรียนวัดหนองตะเฆ่';
+      const title = document.getElementById('titleInput').value.trim() || 'แบบทดสอบ';
+      const grade = document.getElementById('gradeInput').value.trim() || '-';
+      const numQ = Number(document.getElementById('numQSelect').value);
+      const numC = Number(document.getElementById('numChoicesSelect').value);
+      const script = document.getElementById('scriptSelect').value;
+      const labels = getLabels(numC, script);
+
+      document.getElementById('dispSchool').textContent = school;
+      document.getElementById('dispTitle').textContent = title;
+      document.getElementById('dispGrade').textContent = grade;
+      document.getElementById('dispFormCode').textContent = `OMR Form • ${numQ}Q / ${numC}C`;
+
+      const cols = numQ <= 10 ? 1 : 2;
+      const perCol = Math.ceil(numQ / cols);
+      const gridArea = document.getElementById('gridArea');
+      gridArea.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+      let html = '';
+      for (let c = 0; c < cols; c++) {
+        const start = c * perCol + 1;
+        const end = Math.min(numQ, (c + 1) * perCol);
+        if (start > end) continue;
+
+        html += `<div class="col-box">`;
+        html += `<div class="col-head"><span class="q-num">ข้อ</span><div class="bubbles">${labels.map(l => `<span style="width:21px;text-align:center;">${l}</span>`).join('')}</div></div>`;
+        for (let q = start; q <= end; q++) {
+          html += `
+            <div class="q-row">
+              <span class="q-num">${q}.</span>
+              <div class="bubbles">
+                ${labels.map(l => `<span class="bubble">${l}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+      gridArea.innerHTML = html;
+    }
+
+    ['schoolInput', 'titleInput', 'gradeInput', 'numQSelect', 'numChoicesSelect', 'scriptSelect']
+      .forEach(id => document.getElementById(id).addEventListener('input', renderSheet));
+
+    renderSheet();
+  </script>
+</body>
+</html>
